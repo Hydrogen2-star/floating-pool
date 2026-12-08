@@ -1,893 +1,1552 @@
-
+```html
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>WATER RUN</title>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>FLOW BARRIER - 流れるプールサバイバル</title>
 <style>
-*{box-sizing:border-box}
-body{
- margin:0;background:#101b2a;color:white;
- font-family:Arial,"Noto Sans JP",sans-serif;
- text-align:center;overflow-x:hidden;
- touch-action:pan-y;
-}
-h1{margin:15px 0 5px;font-size:30px;letter-spacing:3px}
-#subtitle{color:#9fb6cc;font-size:13px;margin-bottom:12px}
-#gameWrap{width:min(96vw,850px);margin:auto}
-#status{
- display:flex;justify-content:space-around;gap:8px;
- background:#1c3046;border-radius:12px;padding:12px;
- margin-bottom:10px;
-}
-.stat{font-size:12px;color:#a9bfd5}
-.stat strong{display:block;font-size:22px;color:white;margin-top:4px}
-canvas{
- width:100%;display:block;background:#163d54;
- border:3px solid #365b73;border-radius:12px;
- touch-action:manipulation;
-}
-#controls{
- display:flex;justify-content:space-between;align-items:center;
- gap:12px;margin:12px 0;
-}
-.controlGroup{display:flex;gap:10px}
-button{
- border:0;border-radius:12px;padding:14px 20px;
- background:#294b68;color:white;font-size:17px;
- font-weight:bold;cursor:pointer;touch-action:manipulation;
-}
-button:active{transform:scale(.95);background:#477da4}
-#controls button{min-width:65px}
-#placeBtn{background:#d18a37}
-#message{
- min-height:25px;color:#b9d7eb;font-size:13px;margin:8px;
-}
-#help{
- background:#1c3046;border-radius:12px;padding:14px;
- text-align:left;font-size:13px;line-height:1.9;
- margin:12px 0 25px;color:#d3e3f0;
-}
-#help h3{margin:0 0 5px;color:white}
-.overlay{
- position:fixed;inset:0;background:#07111de8;
- display:flex;justify-content:center;align-items:center;
- z-index:10;padding:20px;
-}
-.panel{
- width:min(420px,100%);background:#203950;
- border:1px solid #49647b;border-radius:18px;
- padding:25px;
-}
-.panel h2{font-size:28px;margin:5px 0 15px}
-.panel p{color:#c0d2e1;line-height:1.8}
-.panel button{width:100%;margin-top:10px;background:#2387ae}
-#restartBtn{background:#d18a37}
-.hidden{display:none!important}
-@media(max-width:500px){
- h1{font-size:25px}
- #status{padding:9px 4px}
- .stat strong{font-size:19px}
- button{padding:13px 14px}
- #controls button{min-width:55px}
-}
+  * {
+    box-sizing: border-box;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100dvh;
+    overflow: hidden;
+    background: #071422;
+    color: #eaf6ff;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Hiragino Kaku Gothic ProN", "Meiryo", sans-serif;
+  }
+  #app {
+    position: relative;
+    width: 100%;
+    height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background: radial-gradient(circle at 50% 45%, #0e2942 0%, #071422 78%);
+  }
+  #hud {
+    flex: 0 0 auto;
+    height: 46px;
+    padding: 4px 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    background: rgba(5, 16, 28, 0.85);
+    border-bottom: 1px solid rgba(110, 210, 255, 0.22);
+    z-index: 10;
+  }
+  .hud-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+  .brand {
+    font-weight: 800;
+    font-size: 13px;
+    letter-spacing: 0.05em;
+    color: #5ee6ff;
+    white-space: nowrap;
+  }
+  .stat {
+    display: flex;
+    align-items: baseline;
+    gap: 4px;
+    background: rgba(255, 255, 255, 0.06);
+    padding: 2px 7px;
+    border-radius: 6px;
+    font-size: 11px;
+    white-space: nowrap;
+  }
+  .stat span.label {
+    color: #8ab8d8;
+    font-size: 10px;
+  }
+  .stat span.val {
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    font-size: 13px;
+    color: #ffffff;
+  }
+  #comboBadge {
+    padding: 2px 7px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 800;
+    background: rgba(255, 196, 40, 0.18);
+    color: #ffd447;
+    border: 1px solid rgba(255, 212, 71, 0.45);
+    white-space: nowrap;
+  }
+  .gauge-wrap {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(255, 255, 255, 0.06);
+    padding: 3px 8px;
+    border-radius: 8px;
+  }
+  .gauge-label {
+    font-size: 10px;
+    font-weight: 800;
+    color: #ffd447;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+  }
+  .gauge-track {
+    position: relative;
+    width: 78px;
+    height: 10px;
+    background: rgba(0, 0, 0, 0.55);
+    border-radius: 999px;
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+  }
+  #rushFill {
+    width: 0%;
+    height: 100%;
+    background: linear-gradient(90deg, #27b8ff 0%, #ffd447 65%, #ff6a2b 100%);
+    transition: width 0.08s linear;
+  }
+  .btn {
+    border: none;
+    border-radius: 7px;
+    padding: 5px 9px;
+    font-size: 11px;
+    font-weight: 800;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: transform 0.08s ease, opacity 0.15s ease, box-shadow 0.15s ease;
+  }
+  .btn:active {
+    transform: scale(0.95);
+  }
+  #rushBtn {
+    background: rgba(255, 212, 71, 0.16);
+    color: #9bb4c7;
+    border: 1px solid rgba(255, 212, 71, 0.3);
+  }
+  #rushBtn.ready {
+    background: linear-gradient(135deg, #ffdd44, #ff7b1c);
+    color: #161006;
+    border: 1px solid #fff29c;
+    box-shadow: 0 0 12px rgba(255, 175, 35, 0.75);
+    animation: pulseBtn 0.8s infinite alternate;
+  }
+  #rushBtn.active-rush {
+    background: linear-gradient(135deg, #fff29c, #ff3b6b);
+    color: #ffffff;
+    box-shadow: 0 0 14px rgba(255, 80, 120, 0.85);
+  }
+  @keyframes pulseBtn {
+    from { transform: scale(1); }
+    to { transform: scale(1.05); }
+  }
+  #clearBtn {
+    background: rgba(255, 95, 115, 0.18);
+    color: #ff9aa8;
+    border: 1px solid rgba(255, 95, 115, 0.38);
+  }
+  #soundBtn {
+    background: rgba(120, 200, 255, 0.15);
+    color: #b7e3ff;
+    border: 1px solid rgba(120, 200, 255, 0.3);
+    padding: 5px 7px;
+  }
+  #stageWrap {
+    position: relative;
+    flex: 1 1 auto;
+    width: 100%;
+    height: calc(100dvh - 46px);
+    overflow: hidden;
+  }
+  canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    touch-action: none;
+  }
+  .overlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(4, 12, 22, 0.72);
+    backdrop-filter: blur(4px);
+    z-index: 20;
+    padding: 12px;
+  }
+  .overlay.hidden {
+    display: none;
+  }
+  .card {
+    max-width: 540px;
+    width: 100%;
+    background: rgba(10, 26, 44, 0.95);
+    border: 1px solid rgba(110, 210, 255, 0.35);
+    border-radius: 14px;
+    padding: 16px 20px;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.65);
+    text-align: center;
+  }
+  .card h1 {
+    margin: 0 0 6px;
+    font-size: 20px;
+    color: #67e8ff;
+    letter-spacing: 0.05em;
+  }
+  .card p.sub {
+    margin: 0 0 12px;
+    font-size: 12px;
+    color: #b7d7ee;
+    line-height: 1.5;
+  }
+  .rules-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+    text-align: left;
+    margin-bottom: 14px;
+    font-size: 11px;
+    line-height: 1.45;
+  }
+  .rule-box {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(130, 205, 255, 0.16);
+    border-radius: 8px;
+    padding: 7px 9px;
+  }
+  .rule-box strong {
+    display: block;
+    color: #ffd447;
+    margin-bottom: 2px;
+    font-size: 11.5px;
+  }
+  .start-btn {
+    background: linear-gradient(135deg, #27c8ff, #1278ff);
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    padding: 10px 28px;
+    font-size: 14px;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 6px 20px rgba(30, 150, 255, 0.45);
+  }
+  .start-btn:hover {
+    filter: brightness(1.08);
+  }
+  .result-stats {
+    display: flex;
+    justify-content: center;
+    gap: 14px;
+    margin: 10px 0 14px;
+    flex-wrap: wrap;
+  }
+  .result-pill {
+    background: rgba(255, 255, 255, 0.07);
+    border-radius: 8px;
+    padding: 6px 12px;
+    font-size: 12px;
+  }
+  .result-pill b {
+    display: block;
+    font-size: 16px;
+    color: #ffd447;
+  }
+  @media (max-width: 640px) {
+    .brand { display: none; }
+    .gauge-track { width: 52px; }
+    .stat { padding: 2px 5px; }
+    .btn { padding: 4px 7px; font-size: 10px; }
+    .rules-grid { grid-template-columns: 1fr; gap: 6px; }
+  }
 </style>
 </head>
 <body>
+<div id="app">
+  <header id="hud">
+    <div class="hud-group">
+      <div class="brand">FLOW BARRIER</div>
+      <div class="stat"><span class="label">TIME</span><span class="val" id="timeVal">0.0s</span></div>
+      <div class="stat"><span class="label">SCORE</span><span class="val" id="scoreVal">0</span></div>
+      <div class="stat"><span class="label">BEST</span><span class="val" id="bestVal">0</span></div>
+      <div id="comboBadge">x1.0</div>
+    </div>
+    <div class="hud-group">
+      <div class="stat"><span class="label">柵</span><span class="val" id="fenceVal">0/5</span></div>
+      <div class="gauge-wrap">
+        <span class="gauge-label">RUSH</span>
+        <div class="gauge-track"><div id="rushFill"></div></div>
+      </div>
+      <button id="rushBtn" class="btn" title="Spaceキーで発動">RUSH</button>
+      <button id="clearBtn" class="btn" title="Cキーで全撤去">柵撤去</button>
+      <button id="soundBtn" class="btn" title="効果音切替">♪ON</button>
+    </div>
+  </header>
 
-<h1>WATER RUN</h1>
-<div id="subtitle">CONTROL THE CURRENT. SURVIVE.</div>
+  <div id="stageWrap">
+    <canvas id="gameCanvas"></canvas>
 
-<div id="gameWrap">
- <div id="status">
-  <div class="stat">TIME<strong id="time">0.0</strong></div>
-  <div class="stat">BEST<strong id="best">0.0</strong></div>
-  <div class="stat">WATER SPEED<strong id="speed">1.0</strong></div>
-  <div class="stat">FENCES<strong id="fences">0 / 5</strong></div>
- </div>
+    <div id="startOverlay" class="overlay">
+      <div class="card">
+        <h1>FLOW BARRIER</h1>
+        <p class="sub">中央の島を囲む3レーンの流れるプール。柵で水流を操り、障害物をかわして生き残れ！</p>
+        <div class="rules-grid">
+          <div class="rule-box">
+            <strong>① 柵で流れを操る（最大5本・半周で消滅）</strong>
+            プール上をクリック/タップで柵を設置。柵の手前で止まり横向き水流が発生、柵の後ろは減速ゾーンになります。
+          </div>
+          <div class="rule-box">
+            <strong>② 隣レーン連結で水流反転</strong>
+            中央レーンの柵が逆向きでも、すぐ隣（内/外レーン）に柵を並べると連結して反対方向へ水流を反転できます。
+          </div>
+          <div class="rule-box">
+            <strong>③ 柵停止・減速中の GRAZE</strong>
+            柵で停止中や減速ゾーンにいる間にトゲ・岩・とげ玉をスレスレでかわすと GRAZE！倍率UP＆RUSHゲージ上昇。
+          </div>
+          <div class="rule-box">
+            <strong>④ 必殺技 RUSH [SPACE]</strong>
+            ゲージ100%で無敵＆激流破壊モード突入！体当たりで岩・とげ玉・回転水車のトゲを粉砕できます。
+          </div>
+        </div>
+        <button id="startBtn" class="start-btn">ゲーム開始</button>
+      </div>
+    </div>
 
- <canvas id="game" width="850" height="600"></canvas>
-
- <div id="controls">
-  <div class="controlGroup">
-   <button id="leftBtn">◀</button>
-   <button id="rightBtn">▶</button>
+    <div id="gameOverOverlay" class="overlay hidden">
+      <div class="card">
+        <h1 style="color:#ff7a8a;">GAME OVER</h1>
+        <p class="sub" id="deathReason">障害物に接触しました</p>
+        <div class="result-stats">
+          <div class="result-pill"><span>生存時間</span><b id="resTime">0.0s</b></div>
+          <div class="result-pill"><span>最終スコア</span><b id="resScore">0</b></div>
+          <div class="result-pill"><span>GRAZE回数</span><b id="resGraze">0</b></div>
+          <div class="result-pill"><span>最大倍率</span><b id="resMaxMult">x1.0</b></div>
+        </div>
+        <button id="retryBtn" class="start-btn">もう一度遊ぶ</button>
+      </div>
+    </div>
   </div>
-  <button id="placeBtn">＋ 柵を設置</button>
- </div>
-
- <div id="message">水路をタップして柵を設置しよう！</div>
-
- <div id="help">
-  <h3>遊び方</h3>
-  ・水路は3レーン。プレイヤーは水流に乗って進みます。<br>
-  ・水路をクリック・タップすると、その位置に柵を設置できます。<br>
-  ・柵にぶつかると水流が変化し、隣のレーンに移動します。<br>
-  ・柵の後ろでは水流が弱くなり、進行速度が落ちます。<br>
-  ・柵は最大5本。設置後、一定時間で消えます。<br>
-  ・岩、とげ玉、回転水車に当たるとゲームオーバー！<br>
-  ・左右ボタンでレーンを移動できます。<br>
-  ・時間が経つほど水流と障害物が増加します。
- </div>
-</div>
-
-<div id="startScreen" class="overlay">
- <div class="panel">
-  <h2>WATER RUN</h2>
-  <p>
-   流れるプールを生き残れ！<br>
-   柵を設置して水流を操り、<br>
-   障害物を避けながら記録を伸ばそう。
-  </p>
-  <button id="startBtn">GAME START</button>
- </div>
-</div>
-
-<div id="endScreen" class="overlay hidden">
- <div class="panel">
-  <h2>GAME OVER</h2>
-  <p>生存時間</p>
-  <div id="result" style="font-size:42px;font-weight:bold">0.0</div>
-  <p id="newBest"></p>
-  <button id="restartBtn">もう一度遊ぶ</button>
- </div>
 </div>
 
 <script>
-"use strict";
+(() => {
+  const canvas = document.getElementById("gameCanvas");
+  const ctx = canvas.getContext("2d");
+  const stageWrap = document.getElementById("stageWrap");
 
-const canvas=document.getElementById("game");
-const ctx=canvas.getContext("2d");
+  const timeVal = document.getElementById("timeVal");
+  const scoreVal = document.getElementById("scoreVal");
+  const bestVal = document.getElementById("bestVal");
+  const comboBadge = document.getElementById("comboBadge");
+  const fenceVal = document.getElementById("fenceVal");
+  const rushFill = document.getElementById("rushFill");
+  const rushBtn = document.getElementById("rushBtn");
+  const clearBtn = document.getElementById("clearBtn");
+  const soundBtn = document.getElementById("soundBtn");
 
-const $=id=>document.getElementById(id);
+  const startOverlay = document.getElementById("startOverlay");
+  const gameOverOverlay = document.getElementById("gameOverOverlay");
+  const startBtn = document.getElementById("startBtn");
+  const retryBtn = document.getElementById("retryBtn");
 
-const W=850,H=600;
-const LANES=3;
-const MAX_FENCES=5;
+  // Audio FX (Web Audio API)
+  let audioCtx = null;
+  let soundEnabled = true;
 
-let running=false;
-let lastTime=0;
-let elapsed=0;
-let best=Number(localStorage.getItem("waterRunBest")||0);
-
-let player={
- u:0.08,
- lane:1,
- radius:11,
- alive:true,
- invincible:0
-};
-
-let fences=[];
-let rocks=[];
-let spikes=[];
-let wheels=[];
-let particles=[];
-
-let rockTimer=0;
-let spikeTimer=0;
-let wheelTimer=0;
-
-let laneInput=0;
-let lastFenceHit=-1;
-
-$("best").textContent=best.toFixed(1);
-
-// --------------------------------
-// 水路の形状
-// --------------------------------
-
-// 中央の陸地を囲む長方形の水路。
-// 3つのレーンはそれぞれ異なる大きさの長方形。
-
-function laneRect(lane){
- const t=(lane+0.5)/3;
-
- const outer={x:65,y:45,w:720,h:510};
- const inner={x:235,y:165,w:380,h:270};
-
- return {
-  x:outer.x+(inner.x-outer.x)*t,
-  y:outer.y+(inner.y-outer.y)*t,
-  w:outer.w+(inner.w-outer.w)*t,
-  h:outer.h+(inner.h-outer.h)*t
- };
-}
-
-function perimeter(r){
- return 2*(r.w+r.h);
-}
-
-// u=0～1を長方形の周回位置に変換
-function pointOnTrack(u,lane){
- const r=laneRect(lane);
- const p=((u%1)+1)%1*perimeter(r);
-
- if(p<r.w)
-  return {x:r.x+p,y:r.y,side:0};
-
- if(p<r.w+r.h)
-  return {x:r.x+r.w,y:r.y+p-r.w,side:1};
-
- if(p<2*r.w+r.h)
-  return {x:r.x+r.w-(p-r.w-r.h),y:r.y+r.h,side:2};
-
- return {x:r.x,y:r.y+r.h-(p-2*r.w-r.h),side:3};
-}
-
-function distanceU(a,b){
- let d=Math.abs(a-b);
- return Math.min(d,1-d);
-}
-
-// --------------------------------
-// 描画
-// --------------------------------
-
-function drawTrack(){
- ctx.clearRect(0,0,W,H);
-
- // 背景
- ctx.fillStyle="#123348";
- ctx.fillRect(0,0,W,H);
-
- // 水路
- for(let i=0;i<3;i++){
-  const r=laneRect(i);
-
-  ctx.beginPath();
-  ctx.rect(r.x,r.y,r.w,r.h);
-  ctx.strokeStyle=["#2383a4","#31a0c2","#2383a4"][i];
-  ctx.lineWidth=43;
-  ctx.stroke();
-
-  ctx.strokeStyle="#79cce0";
-  ctx.lineWidth=1;
-  ctx.stroke();
- }
-
- // 水流の矢印
- for(let lane=0;lane<3;lane++){
-  for(let u=0.025;u<1;u+=0.075){
-   const p=pointOnTrack(u,lane);
-   drawArrow(p.x,p.y,p.side);
-  }
- }
-
- // 中央の陸地
- const r=laneRect(1);
- ctx.fillStyle="#547b45";
- ctx.beginPath();
- ctx.roundRect(
-  r.x+55,r.y+65,r.w-110,r.h-130,25
- );
- ctx.fill();
-
- ctx.strokeStyle="#83a968";
- ctx.lineWidth=4;
- ctx.stroke();
-
- // 陸地の模様
- for(let i=0;i<25;i++){
-  const x=r.x+75+Math.random()*Math.max(1,r.w-150);
-  const y=r.y+85+Math.random()*Math.max(1,r.h-170);
-  ctx.fillStyle="rgba(190,220,140,.13)";
-  ctx.beginPath();
-  ctx.arc(x,y,2,0,Math.PI*2);
-  ctx.fill();
- }
-
- ctx.fillStyle="#e4edc7";
- ctx.font="bold 22px sans-serif";
- ctx.textAlign="center";
- ctx.fillText("LAND",425,305);
-}
-
-function drawArrow(x,y,side){
- ctx.save();
- ctx.translate(x,y);
-
- // 長方形の周囲を時計回り
- const angle=[0,Math.PI/2,Math.PI,-Math.PI/2][side];
- ctx.rotate(angle);
-
- ctx.fillStyle="rgba(220,248,255,.4)";
- ctx.beginPath();
- ctx.moveTo(-7,-4);
- ctx.lineTo(7,0);
- ctx.lineTo(-7,4);
- ctx.fill();
-
- ctx.restore();
-}
-
-// --------------------------------
-// プレイヤー
-// --------------------------------
-
-function drawPlayer(){
- const p=pointOnTrack(player.u,player.lane);
-
- ctx.save();
- ctx.shadowColor="#ffffff";
- ctx.shadowBlur=15;
-
- ctx.fillStyle="#ffe46a";
- ctx.beginPath();
- ctx.arc(p.x,p.y,player.radius,0,Math.PI*2);
- ctx.fill();
-
- ctx.shadowBlur=0;
- ctx.strokeStyle="#ffffff";
- ctx.lineWidth=2;
- ctx.stroke();
-
- ctx.fillStyle="#6a4b19";
- ctx.beginPath();
- ctx.arc(p.x-3,p.y-2,2,0,Math.PI*2);
- ctx.arc(p.x+3,p.y-2,2,0,Math.PI*2);
- ctx.fill();
-
- ctx.restore();
-}
-
-// --------------------------------
-// 柵
-// --------------------------------
-
-function addFence(x,y){
- if(!running)return;
-
- // クリック位置から最も近いレーンと周回位置を探す
- let nearest=null;
- let min=Infinity;
-
- for(let lane=0;lane<3;lane++){
-  for(let u=0;u<1;u+=0.002){
-   const p=pointOnTrack(u,lane);
-   const d=Math.hypot(p.x-x,p.y-y);
-
-   if(d<min){
-    min=d;
-    nearest={u,lane,x:p.x,y:p.y};
-   }
-  }
- }
-
- if(!nearest||min>75){
-  $("message").textContent="水路の上に設置してね！";
-  return;
- }
-
- if(fences.length>=MAX_FENCES){
-  fences.shift();
- }
-
- fences.push({
-  ...nearest,
-  life:0,
-  duration:18,
-  id:Math.random()
- });
-
- $("message").textContent="柵を設置した！";
- updateStatus();
-}
-
-function drawFences(){
- for(const f of fences){
-  const p=pointOnTrack(f.u,f.lane);
-
-  ctx.save();
-  ctx.translate(p.x,p.y);
-
-  // 柵は進行方向に対して横向き
-  const angle=[Math.PI/2,0,-Math.PI/2,Math.PI][p.side];
-  ctx.rotate(angle);
-
-  ctx.fillStyle="#d99a48";
-  ctx.fillRect(-18,-27,36,8);
-
-  ctx.fillStyle="#70431f";
-  ctx.fillRect(-18,-27,36,3);
-
-  ctx.fillStyle="#f6c779";
-  for(let i=-1;i<=1;i++){
-   ctx.fillRect(i*13-2,-34,4,17);
+  function ensureAudio() {
+    if (!soundEnabled) return null;
+    if (!audioCtx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) audioCtx = new AC();
+    }
+    if (audioCtx && audioCtx.state === "suspended") {
+      audioCtx.resume().catch(() => {});
+    }
+    return audioCtx;
   }
 
-  ctx.restore();
-
-  // 残り時間を示す
-  ctx.fillStyle="rgba(255,255,255,.6)";
-  ctx.beginPath();
-  ctx.arc(p.x,p.y,7,0,Math.PI*2);
-  ctx.fill();
- }
-}
-
-// --------------------------------
-// 岩
-// --------------------------------
-
-function spawnRock(){
- const lane=Math.floor(Math.random()*3);
- const u=Math.random();
-
- rocks.push({
-  lane,u,
-  life:0,
-  duration:12+Math.random()*5,
-  size:13+Math.random()*6
- });
-}
-
-function drawRocks(){
- for(const rock of rocks){
-  const p=pointOnTrack(rock.u,rock.lane);
-
-  ctx.fillStyle="#59636b";
-  ctx.beginPath();
-  ctx.arc(p.x,p.y,rock.size,0,Math.PI*2);
-  ctx.fill();
-
-  ctx.fillStyle="#929ba1";
-  ctx.beginPath();
-  ctx.arc(p.x-4,p.y-5,5,0,Math.PI*2);
-  ctx.fill();
-
-  ctx.strokeStyle="#343d43";
-  ctx.lineWidth=2;
-  ctx.stroke();
- }
-}
-
-// --------------------------------
-// とげ玉
-// --------------------------------
-
-function spawnSpike(){
- const u=Math.random();
-
- spikes.push({
-  u,
-  lane:-0.3,
-  direction:1,
-  speed:0.65+Math.random()*0.35,
-  angle:0,
-  radius:13
- });
-}
-
-function drawSpike(spike){
- const p=pointOnTrack(spike.u,Math.max(0,Math.min(2,spike.lane)));
-
- ctx.save();
- ctx.translate(p.x,p.y);
- ctx.rotate(spike.angle);
-
- ctx.fillStyle="#bfc6cf";
-
- for(let i=0;i<8;i++){
-  ctx.rotate(Math.PI/4);
-  ctx.beginPath();
-  ctx.moveTo(0,-18);
-  ctx.lineTo(5,-6);
-  ctx.lineTo(-5,-6);
-  ctx.closePath();
-  ctx.fill();
- }
-
- ctx.fillStyle="#65717d";
- ctx.beginPath();
- ctx.arc(0,0,10,0,Math.PI*2);
- ctx.fill();
-
- ctx.strokeStyle="#e7edf2";
- ctx.lineWidth=2;
- ctx.stroke();
-
- ctx.restore();
-}
-
-// --------------------------------
-// 回転水車
-// --------------------------------
-
-function spawnWheel(){
- wheels.push({
-  u:Math.random(),
-  angle:Math.random()*Math.PI*2,
-  speed:2.2+Math.random()*1.5,
-  life:0,
-  duration:22+Math.random()*10
- });
-}
-
-function drawWheel(wheel){
- const p=pointOnTrack(wheel.u,1);
-
- ctx.save();
- ctx.translate(p.x,p.y);
- ctx.rotate(wheel.angle);
-
- // 水車の中心
- ctx.fillStyle="#7c858b";
- ctx.beginPath();
- ctx.arc(0,0,12,0,Math.PI*2);
- ctx.fill();
-
- // 3レーンをまたぐとげ付きの羽根
- for(let i=0;i<4;i++){
-  ctx.rotate(Math.PI/2);
-
-  ctx.fillStyle="#aeb9c2";
-  ctx.fillRect(-8,-65,16,130);
-
-  // とげ
-  for(let j=-2;j<=2;j++){
-   ctx.beginPath();
-   ctx.moveTo(-8,j*23-5);
-   ctx.lineTo(-17,j*23);
-   ctx.lineTo(-8,j*23+5);
-   ctx.fill();
-   ctx.beginPath();
-   ctx.moveTo(8,j*23-5);
-   ctx.lineTo(17,j*23);
-   ctx.lineTo(8,j*23+5);
-   ctx.fill();
+  function playTone(type, freqStart, freqEnd, duration, gainPeak = 0.14) {
+    const ac = ensureAudio();
+    if (!ac) return;
+    const now = ac.currentTime;
+    const osc = ac.createOscillator();
+    const gain = ac.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freqStart, now);
+    if (freqEnd !== null) {
+      osc.frequency.exponentialRampToValueAtTime(Math.max(20, freqEnd), now + duration);
+    }
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.linearRampToValueAtTime(gainPeak, now + 0.012);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+    osc.connect(gain);
+    gain.connect(ac.destination);
+    osc.start(now);
+    osc.stop(now + duration + 0.02);
   }
- }
 
- ctx.restore();
-}
+  function sfxPlaceFence() {
+    playTone("triangle", 320, 560, 0.09, 0.13);
+  }
+  function sfxGraze(combo) {
+    const pitchBoost = Math.min(420, combo * 35);
+    playTone("sine", 620 + pitchBoost, 1080 + pitchBoost, 0.13, 0.18);
+    playTone("triangle", 310 + pitchBoost * 0.5, 520, 0.09, 0.09);
+  }
+  function sfxSmash() {
+    playTone("sawtooth", 240, 55, 0.18, 0.2);
+    playTone("square", 140, 42, 0.16, 0.12);
+  }
+  function sfxRushStart() {
+    playTone("sawtooth", 280, 880, 0.28, 0.18);
+    playTone("sine", 560, 1120, 0.32, 0.14);
+  }
+  function sfxGameOver() {
+    playTone("sawtooth", 220, 48, 0.45, 0.22);
+  }
 
-// --------------------------------
-// エフェクト
-// --------------------------------
+  // Geometry & Layout
+  const NUM_LANES = 3; // 0: inner, 1: middle, 2: outer
+  const MAX_FENCES = 5;
+  const TWO_PI = Math.PI * 2;
 
-function addParticles(x,y,color){
- for(let i=0;i<10;i++){
-  const a=Math.random()*Math.PI*2;
-  const s=30+Math.random()*100;
+  let viewW = 800;
+  let viewH = 600;
+  let cx = 400;
+  let cy = 300;
+  let rInner = 90;
+  let rOuter = 230;
+  let laneWidth = 46.6;
+  let laneRadii = [113, 160, 207];
 
-  particles.push({
-   x,y,
-   vx:Math.cos(a)*s,
-   vy:Math.sin(a)*s,
-   life:0.5,
-   color
+  function resizeCanvas() {
+    const rect = stageWrap.getBoundingClientRect();
+    viewW = Math.max(320, rect.width);
+    viewH = Math.max(240, rect.height);
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.floor(viewW * dpr);
+    canvas.height = Math.floor(viewH * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    cx = viewW * 0.5;
+    cy = viewH * 0.5;
+    const maxRadius = Math.min(viewW * 0.46, viewH * 0.46);
+    rOuter = Math.max(115, maxRadius);
+    rInner = rOuter * 0.38;
+    laneWidth = (rOuter - rInner) / NUM_LANES;
+    laneRadii = [
+      rInner + laneWidth * 0.5,
+      rInner + laneWidth * 1.5,
+      rInner + laneWidth * 2.5
+    ];
+  }
+
+  window.addEventListener("resize", resizeCanvas);
+  resizeCanvas();
+
+  // Angle helpers (clockwise: increasing angle)
+  function normAngle(a) {
+    let res = a % TWO_PI;
+    if (res < 0) res += TWO_PI;
+    return res;
+  }
+
+  function forwardArc(fromA, toA) {
+    // Distance moving clockwise from fromA to toA in [0, 2PI)
+    return normAngle(toA - fromA);
+  }
+
+  function signedAngleDiff(fromA, toA) {
+    // Shortest signed difference in (-PI, PI]
+    let d = (toA - fromA) % TWO_PI;
+    if (d > Math.PI) d -= TWO_PI;
+    if (d <= -Math.PI) d += TWO_PI;
+    return d;
+  }
+
+  function laneToRadius(lane) {
+    return laneRadii[lane];
+  }
+
+  function polarToXY(angle, radius) {
+    return {
+      x: cx + Math.cos(angle) * radius,
+      y: cy + Math.sin(angle) * radius
+    };
+  }
+
+  // Game State
+  let gameState = "start"; // "start" | "playing" | "gameover"
+  let elapsed = 0;
+  let score = 0;
+  let bestScore = Number(localStorage.getItem("flow_barrier_best") || "0");
+  bestVal.textContent = Math.floor(bestScore).toLocaleString();
+
+  let comboMult = 1.0;
+  let maxComboMult = 1.0;
+  let grazeCount = 0;
+  let rushCharge = 0; // 0..100
+  let rushTimer = 0; // > 0 when active
+  const RUSH_DURATION = 5.5;
+
+  let hitstopTimer = 0;
+  let shakeTime = 0;
+  let shakeMag = 0;
+
+  // Player state
+  const player = {
+    angle: 0,
+    lane: 1, // 0, 1, 2
+    laneFloat: 1,
+    radius: 10,
+    blockedByFenceId: null,
+    inSlowZone: false,
+    grazeCooldown: 0,
+    trail: []
+  };
+
+  // Fences (max 5, auto-expire in half-lap time)
+  let fences = [];
+  let nextFenceId = 1;
+
+  // Obstacles
+  let rocks = [];
+  let spikeBalls = [];
+  let waterwheel = null;
+
+  // Spawn timers
+  let rockSpawnTimer = 1.3;
+  let ballSpawnTimer = 2.1;
+  let wheelSpawnTimer = 4.2;
+
+  // Visual particles & floating texts
+  let particles = [];
+  let popups = [];
+
+  function getBaseAngularSpeed() {
+    // Increases steadily over time
+    const base = 0.62 + elapsed * 0.022 + Math.pow(elapsed, 1.18) * 0.0032;
+    const rushMult = rushTimer > 0 ? 1.55 : 1.0;
+    return Math.min(2.65, base) * rushMult;
+  }
+
+  function getFenceLifetime() {
+    // Time taken to travel roughly half a lap (PI radians) at current speed
+    const spd = Math.max(0.65, getBaseAngularSpeed() / (rushTimer > 0 ? 1.55 : 1.0));
+    return Math.PI / spd;
+  }
+
+  function addPopup(x, y, text, color = "#ffd447") {
+    popups.push({
+      x,
+      y,
+      text,
+      color,
+      life: 0.85,
+      maxLife: 0.85
+    });
+  }
+
+  function spawnParticles(x, y, color, count = 14, speedScale = 1) {
+    for (let i = 0; i < count; i++) {
+      const a = Math.random() * TWO_PI;
+      const spd = (45 + Math.random() * 150) * speedScale;
+      particles.push({
+        x,
+        y,
+        vx: Math.cos(a) * spd,
+        vy: Math.sin(a) * spd,
+        size: 2.5 + Math.random() * 3.5,
+        color,
+        life: 0.4 + Math.random() * 0.35,
+        maxLife: 0.75
+      });
+    }
+  }
+
+  function triggerShake(duration, magnitude) {
+    shakeTime = Math.max(shakeTime, duration);
+    shakeMag = Math.max(shakeMag, magnitude);
+  }
+
+  function triggerHitstop(sec) {
+    hitstopTimer = Math.max(hitstopTimer, sec);
+  }
+
+  function addRushCharge(amount) {
+    if (rushTimer > 0) return;
+    rushCharge = Math.min(100, rushCharge + amount);
+    updateRushUI();
+  }
+
+  function activateRush() {
+    if (gameState !== "playing") return;
+    if (rushCharge < 100 || rushTimer > 0) return;
+    rushCharge = 0;
+    rushTimer = RUSH_DURATION;
+    sfxRushStart();
+    triggerShake(0.25, 7);
+    const p = polarToXY(player.angle, laneToRadius(player.laneFloat));
+    spawnParticles(p.x, p.y, "#ffd447", 28, 1.4);
+    addPopup(p.x, p.y - 16, "RUSH MODE!!", "#ffdd44");
+    updateRushUI();
+  }
+
+  function clearAllFences() {
+    if (fences.length === 0) return;
+    fences = [];
+    player.blockedByFenceId = null;
+    updateFenceUI();
+  }
+
+  function updateRushUI() {
+    rushFill.style.width = `${rushCharge}%`;
+    rushBtn.classList.remove("ready", "active-rush");
+    if (rushTimer > 0) {
+      rushBtn.textContent = `RUSH ${rushTimer.toFixed(1)}s`;
+      rushBtn.classList.add("active-rush");
+    } else if (rushCharge >= 100) {
+      rushBtn.textContent = "RUSH GO!";
+      rushBtn.classList.add("ready");
+    } else {
+      rushBtn.textContent = `RUSH ${Math.floor(rushCharge)}%`;
+    }
+  }
+
+  function updateFenceUI() {
+    fenceVal.textContent = `${fences.length}/${MAX_FENCES}`;
+  }
+
+  function updateComboUI() {
+    comboBadge.textContent = `x${comboMult.toFixed(1)}`;
+    if (comboMult > maxComboMult) maxComboMult = comboMult;
+  }
+
+  function createWaterwheel() {
+    // Spans all 3 lanes at a random angle; 1 spike per lane, phases staggered by 120 deg
+    const angle = normAngle(player.angle + 1.35 + Math.random() * 2.4);
+    const dir = Math.random() < 0.5 ? 1 : -1;
+    const baseSpin = (1.15 + Math.min(1.6, elapsed * 0.035)) * dir;
+    const laneSpikes = [0, 1, 2].map((lane) => ({
+      lane,
+      phase: (lane * TWO_PI) / 3 + Math.random() * 0.4
+    }));
+    return {
+      angle,
+      spinAngle: Math.random() * TWO_PI,
+      spinSpeed: baseSpin,
+      laneSpikes,
+      life: 7.5,
+      maxLife: 7.5,
+      armLength: laneWidth * 0.78
+    };
+  }
+
+  function resetGame() {
+    elapsed = 0;
+    score = 0;
+    comboMult = 1.0;
+    maxComboMult = 1.0;
+    grazeCount = 0;
+    rushCharge = 0;
+    rushTimer = 0;
+    hitstopTimer = 0;
+    shakeTime = 0;
+    shakeMag = 0;
+
+    player.angle = -Math.PI * 0.5;
+    player.lane = 1;
+    player.laneFloat = 1;
+    player.blockedByFenceId = null;
+    player.inSlowZone = false;
+    player.grazeCooldown = 0;
+    player.trail = [];
+
+    fences = [];
+    nextFenceId = 1;
+    rocks = [];
+    spikeBalls = [];
+    waterwheel = createWaterwheel();
+
+    rockSpawnTimer = 1.1;
+    ballSpawnTimer = 2.0;
+    wheelSpawnTimer = 5.0;
+
+    particles = [];
+    popups = [];
+
+    updateFenceUI();
+    updateRushUI();
+    updateComboUI();
+    timeVal.textContent = "0.0s";
+    scoreVal.textContent = "0";
+  }
+
+  function startGame() {
+    ensureAudio();
+    resetGame();
+    gameState = "playing";
+    startOverlay.classList.add("hidden");
+    gameOverOverlay.classList.add("hidden");
+  }
+
+  function gameOver(reason) {
+    if (gameState === "gameover") return;
+    gameState = "gameover";
+    sfxGameOver();
+    triggerShake(0.35, 10);
+
+    const p = polarToXY(player.angle, laneToRadius(player.laneFloat));
+    spawnParticles(p.x, p.y, "#ff5c77", 30, 1.3);
+
+    const finalScore = Math.floor(score);
+    if (finalScore > bestScore) {
+      bestScore = finalScore;
+      localStorage.setItem("flow_barrier_best", String(bestScore));
+      bestVal.textContent = bestScore.toLocaleString();
+    }
+
+    document.getElementById("deathReason").textContent = reason;
+    document.getElementById("resTime").textContent = `${elapsed.toFixed(1)}s`;
+    document.getElementById("resScore").textContent = finalScore.toLocaleString();
+    document.getElementById("resGraze").textContent = String(grazeCount);
+    document.getElementById("resMaxMult").textContent = `x${maxComboMult.toFixed(1)}`;
+    gameOverOverlay.classList.remove("hidden");
+  }
+
+  // Place a fence at pointer coordinates
+  function handlePointerDown(e) {
+    ensureAudio();
+    if (gameState !== "playing") return;
+
+    const rect = canvas.getBoundingClientRect();
+    const px = e.clientX - rect.left;
+    const py = e.clientY - rect.top;
+    const dx = px - cx;
+    const dy = py - cy;
+    const dist = Math.hypot(dx, dy);
+
+    // Allow clicking inside pool or slightly around it; map radius to nearest lane 0..2
+    if (dist < rInner * 0.45) return;
+
+    let lane = 1;
+    if (dist < rInner + laneWidth) lane = 0;
+    else if (dist < rInner + laneWidth * 2) lane = 1;
+    else lane = 2;
+
+    const angle = normAngle(Math.atan2(dy, dx));
+
+    // Remove oldest fence if already at MAX_FENCES
+    if (fences.length >= MAX_FENCES) {
+      fences.shift();
+    }
+
+    // Random horizontal slide direction (-1: inward toward lane 0, +1: outward toward lane 2)
+    // If at edge lane, bias inward/outward naturally
+    let lateralDir = Math.random() < 0.5 ? -1 : 1;
+    if (lane === 0 && lateralDir === -1) lateralDir = 1;
+    if (lane === 2 && lateralDir === 1) lateralDir = -1;
+
+    const lifetime = getFenceLifetime();
+    const fence = {
+      id: nextFenceId++,
+      angle,
+      lane,
+      lateralDir, // effective direction after link resolution
+      baseLateralDir: lateralDir,
+      life: lifetime,
+      maxLife: lifetime,
+      linked: false
+    };
+
+    fences.push(fence);
+    resolveFenceLinks();
+    updateFenceUI();
+    sfxPlaceFence();
+
+    const pos = polarToXY(angle, laneToRadius(lane));
+    spawnParticles(pos.x, pos.y, "#63e6ff", 8, 0.7);
+  }
+
+  // Linked fence redirection:
+  // If a middle fence (lane 1) pushes left (-1) and a fence is placed next to it on lane 0 (inner),
+  // the inner fence acts as a wall redirecting flow outward (+1) toward lane 2 (and vice versa).
+  function resolveFenceLinks() {
+    for (const f of fences) {
+      f.lateralDir = f.baseLateralDir;
+      f.linked = false;
+    }
+    const angleTolerance = 0.34; // ~19.5 deg alignment
+
+    for (const f of fences) {
+      if (f.lane === 1) {
+        // Check if there is a fence on lane 0 nearby
+        const hasLeftWall = fences.some(
+          (other) =>
+            other.id !== f.id &&
+            other.lane === 0 &&
+            Math.abs(signedAngleDiff(f.angle, other.angle)) <= angleTolerance
+        );
+        // Check if there is a fence on lane 2 nearby
+        const hasRightWall = fences.some(
+          (other) =>
+            other.id !== f.id &&
+            other.lane === 2 &&
+            Math.abs(signedAngleDiff(f.angle, other.angle)) <= angleTolerance
+        );
+
+        if (hasLeftWall && !hasRightWall) {
+          f.lateralDir = 1; // force outward (right)
+          f.linked = true;
+        } else if (hasRightWall && !hasLeftWall) {
+          f.lateralDir = -1; // force inward (left)
+          f.linked = true;
+        } else if (hasLeftWall && hasRightWall) {
+          f.lateralDir = 0; // boxed in both sides
+          f.linked = true;
+        }
+      } else {
+        // Check if adjacent to a middle fence
+        const adjMid = fences.find(
+          (other) =>
+            other.id !== f.id &&
+            other.lane === 1 &&
+            Math.abs(signedAngleDiff(f.angle, other.angle)) <= angleTolerance
+        );
+        if (adjMid) {
+          f.linked = true;
+          if (f.lane === 0) f.lateralDir = 1;
+          if (f.lane === 2) f.lateralDir = -1;
+        }
+      }
+    }
+  }
+
+  canvas.addEventListener("pointerdown", handlePointerDown);
+
+  startBtn.addEventListener("click", startGame);
+  retryBtn.addEventListener("click", startGame);
+  rushBtn.addEventListener("click", activateRush);
+  clearBtn.addEventListener("click", clearAllFences);
+  soundBtn.addEventListener("click", () => {
+    soundEnabled = !soundEnabled;
+    soundBtn.textContent = soundEnabled ? "♪ON" : "♪OFF";
+    if (soundEnabled) ensureAudio();
   });
- }
-}
 
-function drawParticles(dt){
- for(const p of particles){
-  p.life-=dt;
-  p.x+=p.vx*dt;
-  p.y+=p.vy*dt;
+  window.addEventListener("keydown", (e) => {
+    if (e.code === "Space") {
+      e.preventDefault();
+      if (gameState === "playing") activateRush();
+      else if (gameState === "start") startGame();
+    } else if (e.key === "c" || e.key === "C") {
+      if (gameState === "playing") clearAllFences();
+    } else if (e.key === "r" || e.key === "R") {
+      if (gameState === "gameover") startGame();
+    }
+  });
 
-  ctx.globalAlpha=Math.max(0,p.life*2);
-  ctx.fillStyle=p.color;
-  ctx.beginPath();
-  ctx.arc(p.x,p.y,4,0,Math.PI*2);
-  ctx.fill();
- }
- ctx.globalAlpha=1;
- particles=particles.filter(p=>p.life>0);
-}
-
-// --------------------------------
-// 操作
-// --------------------------------
-
-function moveLane(direction){
- if(!running)return;
-
- const next=Math.max(0,Math.min(2,player.lane+direction));
-
- if(next!==player.lane){
-  player.lane=next;
-  const p=pointOnTrack(player.u,player.lane);
-  addParticles(p.x,p.y,"#b9efff");
- }
-}
-
-$("leftBtn").addEventListener("pointerdown",e=>{
- e.preventDefault();
- moveLane(-1);
-});
-
-$("rightBtn").addEventListener("pointerdown",e=>{
- e.preventDefault();
- moveLane(1);
-});
-
-$("placeBtn").addEventListener("pointerdown",e=>{
- e.preventDefault();
-
- const p=pointOnTrack(player.u,player.lane);
- const r=laneRect(player.lane);
-
- // プレイヤーの少し先に設置する
- const target=pointOnTrack((player.u+0.025)%1,player.lane);
- addFence(target.x,target.y);
-});
-
-canvas.addEventListener("pointerdown",e=>{
- if(!running)return;
-
- const rect=canvas.getBoundingClientRect();
- const x=(e.clientX-rect.left)*W/rect.width;
- const y=(e.clientY-rect.top)*H/rect.height;
-
- addFence(x,y);
-});
-
-// キーボード
-window.addEventListener("keydown",e=>{
- if(e.key==="ArrowLeft"||e.key.toLowerCase()==="a"){
-  moveLane(-1);
- }
- if(e.key==="ArrowRight"||e.key.toLowerCase()==="d"){
-  moveLane(1);
- }
-});
-
-// --------------------------------
-// 衝突判定
-// --------------------------------
-
-function checkCollision(){
- const p=pointOnTrack(player.u,player.lane);
-
- // 岩
- for(const rock of rocks){
-  if(rock.lane===player.lane&&distanceU(rock.u,player.u)<0.012){
-   gameOver();
-   return;
+  // Spawners
+  function spawnRock() {
+    const lane = Math.floor(Math.random() * NUM_LANES);
+    // Avoid spawning right on top of player
+    let angle = Math.random() * TWO_PI;
+    if (Math.abs(signedAngleDiff(player.angle, angle)) < 0.45) {
+      angle = normAngle(angle + 1.2);
+    }
+    const radius = laneToRadius(lane);
+    const pos = polarToXY(angle, radius);
+    rocks.push({
+      lane,
+      angle,
+      radius,
+      x: pos.x,
+      y: pos.y,
+      hitRadius: laneWidth * 0.34,
+      warnTime: 0.75, // telegraph ripple before solid
+      life: 5.5 + Math.random() * 2.0,
+      rot: Math.random() * TWO_PI,
+      rotSpd: (Math.random() - 0.5) * 2.2
+    });
   }
- }
 
- // とげ玉
- for(const spike of spikes){
-  if(Math.abs(spike.lane-player.lane)<0.24&&
-     distanceU(spike.u,player.u)<0.014){
-   gameOver();
-   return;
+  function spawnSpikeBall() {
+    // Flies straight across the stage from outside edge
+    const edgeAngle = Math.random() * TWO_PI;
+    const spawnDist = rOuter + 36;
+    const sx = cx + Math.cos(edgeAngle) * spawnDist;
+    const sy = cy + Math.sin(edgeAngle) * spawnDist;
+
+    // Aim across the pool with slight offset so it cuts lanes
+    const targetAngle = edgeAngle + Math.PI + (Math.random() - 0.5) * 0.75;
+    const targetRadius = rInner + Math.random() * (rOuter - rInner);
+    const tx = cx + Math.cos(targetAngle) * targetRadius;
+    const ty = cy + Math.sin(targetAngle) * targetRadius;
+
+    const vx0 = tx - sx;
+    const vy0 = ty - sy;
+    const len = Math.hypot(vx0, vy0) || 1;
+    const speed = 135 + Math.min(145, elapsed * 3.8);
+
+    spikeBalls.push({
+      x: sx,
+      y: sy,
+      vx: (vx0 / len) * speed,
+      vy: (vy0 / len) * speed,
+      hitRadius: laneWidth * 0.31,
+      spin: 0,
+      spinSpeed: (Math.random() < 0.5 ? -1 : 1) * 7.5,
+      life: 7.0
+    });
   }
- }
 
- // 回転水車
- for(const wheel of wheels){
-  if(distanceU(wheel.u,player.u)<0.009){
-   const angle=((wheel.angle%(Math.PI*2))+Math.PI*2)%(Math.PI*2);
+  function checkGraze(obsX, obsY, obsRadius, label) {
+    if (player.grazeCooldown > 0) return;
+    // GRAZE only triggers when player is stopped at a fence or inside a slow zone behind a fence
+    const isRiskStalled = player.blockedByFenceId !== null || player.inSlowZone;
+    if (!isRiskStalled) return;
 
-   // 羽根の位置に当たるタイミングは危険
-   const danger=Math.abs(Math.sin(angle+player.lane*Math.PI/3));
+    const p = polarToXY(player.angle, laneToRadius(player.laneFloat));
+    const dist = Math.hypot(p.x - obsX, p.y - obsY);
+    const grazeOuter = obsRadius + player.radius + laneWidth * 0.46;
 
-   if(danger>0.75){
-    gameOver();
-    return;
-   }
+    if (dist <= grazeOuter && dist > obsRadius + player.radius - 2) {
+      player.grazeCooldown = 0.42;
+      grazeCount += 1;
+      comboMult = Math.min(8.0, Number((comboMult + 0.5).toFixed(1)));
+      updateComboUI();
+
+      const pts = Math.round(250 * comboMult);
+      score += pts;
+      addRushCharge(35);
+
+      sfxGraze(grazeCount);
+      triggerHitstop(0.045);
+      triggerShake(0.14, 4.5);
+      spawnParticles(p.x, p.y, "#4df2ff", 14, 1.1);
+      addPopup(p.x, p.y - 18, `GRAZE +${pts}`, "#5ef2ff");
+    }
   }
- }
-}
 
-// --------------------------------
-// ゲーム更新
-// --------------------------------
+  function update(dt) {
+    if (gameState !== "playing") return;
 
-function update(dt){
- if(!running)return;
+    if (shakeTime > 0) {
+      shakeTime = Math.max(0, shakeTime - dt);
+    }
+    if (hitstopTimer > 0) {
+      hitstopTimer = Math.max(0, hitstopTimer - dt);
+      return;
+    }
 
- elapsed+=dt;
+    elapsed += dt;
+    if (player.grazeCooldown > 0) {
+      player.grazeCooldown = Math.max(0, player.grazeCooldown - dt);
+    }
 
- // 時間とともに水流が速くなる
- const difficulty=1+elapsed/45;
- const waterSpeed=0.105*difficulty;
+    // Rush timer
+    const wasRush = rushTimer > 0;
+    if (rushTimer > 0) {
+      rushTimer = Math.max(0, rushTimer - dt);
+      updateRushUI();
+      if (wasRush && rushTimer === 0) {
+        const p = polarToXY(player.angle, laneToRadius(player.laneFloat));
+        addPopup(p.x, p.y - 14, "RUSH END", "#b7d7ee");
+      }
+    } else {
+      // Passive slow trickle so player can eventually reach RUSH even on conservative runs
+      addRushCharge(dt * 3.2);
+    }
 
- let slowFactor=1;
+    // Update fences
+    let fencesChanged = false;
+    for (let i = fences.length - 1; i >= 0; i--) {
+      fences[i].life -= dt;
+      if (fences[i].life <= 0) {
+        fences.splice(i, 1);
+        fencesChanged = true;
+      }
+    }
+    if (fencesChanged) {
+      resolveFenceLinks();
+      updateFenceUI();
+    }
 
- // 柵の後方は水流が弱い
- for(const f of fences){
-  if(f.lane===player.lane&&
-     distanceU(f.u,player.u)<0.055){
-   slowFactor=0.45;
+    // Check if player is in a slow zone (just behind a fence within ~0.55 rad clockwise)
+    let inSlow = false;
+    for (const f of fences) {
+      const behindDist = forwardArc(f.angle, player.angle);
+      if (behindDist > 0.04 && behindDist < 0.62) {
+        const laneDiff = Math.abs(player.laneFloat - f.lane);
+        if (laneDiff < 0.85) {
+          inSlow = true;
+          break;
+        }
+      }
+    }
+    player.inSlowZone = inSlow;
+
+    // Move player along pool
+    const baseSpeed = getBaseAngularSpeed();
+    const currentSpeed = inSlow && rushTimer <= 0 ? baseSpeed * 0.34 : baseSpeed;
+
+    // Look for a blocking fence ahead on current lane
+    let blockingFence = null;
+    let minAhead = Infinity;
+    for (const f of fences) {
+      const laneMatch = Math.abs(player.laneFloat - f.lane) < 0.48;
+      if (!laneMatch) continue;
+      const ahead = forwardArc(player.angle, f.angle);
+      if (ahead > 0.005 && ahead < 0.24 && ahead < minAhead) {
+        minAhead = ahead;
+        blockingFence = f;
+      }
+    }
+
+    if (blockingFence && rushTimer <= 0) {
+      player.blockedByFenceId = blockingFence.id;
+      // Lateral water flow at fence stops forward progress and slides across lanes
+      const slideSpeed = 4.4; // lanes per second
+      const targetLane = Math.max(0, Math.min(NUM_LANES - 1, player.lane + blockingFence.lateralDir));
+      if (targetLane !== player.lane) {
+        const step = Math.sign(targetLane - player.lane) * slideSpeed * dt;
+        if (Math.abs(targetLane - player.laneFloat) <= Math.abs(step)) {
+          player.laneFloat = targetLane;
+          player.lane = targetLane;
+          // Once lane shifted, step slightly past fence angle so player continues downstream
+          player.angle = normAngle(blockingFence.angle + 0.05);
+          player.blockedByFenceId = null;
+        } else {
+          player.laneFloat += step;
+        }
+      } else {
+        // At boundary lane, hold against fence
+        player.angle = normAngle(blockingFence.angle - 0.025);
+      }
+    } else {
+      player.blockedByFenceId = null;
+      player.angle = normAngle(player.angle + currentSpeed * dt);
+      // Smoothly settle laneFloat toward integer lane
+      const diff = player.lane - player.laneFloat;
+      player.laneFloat += diff * Math.min(1, dt * 12);
+    }
+
+    // Score over time
+    score += dt * (45 + elapsed * 4.5) * comboMult;
+
+    // Trail
+    const pPos = polarToXY(player.angle, laneToRadius(player.laneFloat));
+    player.trail.push({ x: pPos.x, y: pPos.y, life: 0.28, maxLife: 0.28 });
+    if (player.trail.length > 18) player.trail.shift();
+    for (let i = player.trail.length - 1; i >= 0; i--) {
+      player.trail[i].life -= dt;
+      if (player.trail[i].life <= 0) player.trail.splice(i, 1);
+    }
+
+    // Spawn obstacles (frequency ramps up in later stages)
+    const densityMult = 1 + Math.min(2.2, elapsed * 0.045);
+
+    rockSpawnTimer -= dt * densityMult;
+    if (rockSpawnTimer <= 0 && rocks.length < 7) {
+      spawnRock();
+      rockSpawnTimer = Math.max(0.75, 2.2 - elapsed * 0.025) * (0.75 + Math.random() * 0.55);
+    }
+
+    ballSpawnTimer -= dt * densityMult;
+    if (ballSpawnTimer <= 0 && spikeBalls.length < 5) {
+      spawnSpikeBall();
+      ballSpawnTimer = Math.max(1.05, 3.1 - elapsed * 0.035) * (0.75 + Math.random() * 0.55);
+    }
+
+    if (!waterwheel) {
+      wheelSpawnTimer -= dt * Math.min(1.8, 1 + elapsed * 0.02);
+      if (wheelSpawnTimer <= 0) {
+        waterwheel = createWaterwheel();
+        wheelSpawnTimer = Math.max(2.6, 5.5 - elapsed * 0.04);
+      }
+    }
+
+    // Update Rocks
+    for (let i = rocks.length - 1; i >= 0; i--) {
+      const r = rocks[i];
+      r.rot += r.rotSpd * dt;
+      if (r.warnTime > 0) {
+        r.warnTime -= dt;
+        continue;
+      }
+      r.life -= dt;
+      if (r.life <= 0) {
+        rocks.splice(i, 1);
+        continue;
+      }
+
+      checkGraze(r.x, r.y, r.hitRadius, "ROCK");
+
+      const dist = Math.hypot(pPos.x - r.x, pPos.y - r.y);
+      if (dist < r.hitRadius + player.radius - 1) {
+        if (rushTimer > 0) {
+          const pts = Math.round(400 * comboMult);
+          score += pts;
+          addRushCharge(8);
+          sfxSmash();
+          triggerHitstop(0.035);
+          triggerShake(0.14, 5);
+          spawnParticles(r.x, r.y, "#ff9e44", 18, 1.2);
+          addPopup(r.x, r.y - 12, `SMASH +${pts}`, "#ffbe44");
+          rocks.splice(i, 1);
+        } else {
+          gameOver("ランダム出現の岩にぶつかりました");
+          return;
+        }
+      }
+    }
+
+    // Update Spike Balls
+    for (let i = spikeBalls.length - 1; i >= 0; i--) {
+      const b = spikeBalls[i];
+      b.x += b.vx * dt;
+      b.y += b.vy * dt;
+      b.spin += b.spinSpeed * dt;
+      b.life -= dt;
+
+      const outDist = Math.hypot(b.x - cx, b.y - cy);
+      if (b.life <= 0 || outDist > rOuter + 90) {
+        spikeBalls.splice(i, 1);
+        continue;
+      }
+
+      checkGraze(b.x, b.y, b.hitRadius, "BALL");
+
+      const dist = Math.hypot(pPos.x - b.x, pPos.y - b.y);
+      if (dist < b.hitRadius + player.radius - 1) {
+        if (rushTimer > 0) {
+          const pts = Math.round(500 * comboMult);
+          score += pts;
+          addRushCharge(10);
+          sfxSmash();
+          triggerHitstop(0.035);
+          triggerShake(0.14, 5);
+          spawnParticles(b.x, b.y, "#ff5c77", 20, 1.3);
+          addPopup(b.x, b.y - 12, `SMASH +${pts}`, "#ff7b93");
+          spikeBalls.splice(i, 1);
+        } else {
+          gameOver("飛来するとげ玉に当たりました");
+          return;
+        }
+      }
+    }
+
+    // Update Waterwheel (1 spike per lane)
+    if (waterwheel) {
+      waterwheel.spinAngle += waterwheel.spinSpeed * dt;
+      waterwheel.life -= dt;
+
+      if (waterwheel.life <= 0) {
+        waterwheel = null;
+      } else {
+        const wCenter = polarToXY(waterwheel.angle, laneToRadius(1));
+        for (let sIdx = waterwheel.laneSpikes.length - 1; sIdx >= 0; sIdx--) {
+          const sp = waterwheel.laneSpikes[sIdx];
+          const tipAngle = waterwheel.spinAngle + sp.phase;
+          const armR = laneWidth * 0.68;
+          const tipX = wCenter.x + Math.cos(tipAngle) * armR;
+          const tipY = wCenter.y + Math.sin(tipAngle) * armR;
+          const spikeHitR = laneWidth * 0.24;
+
+          checkGraze(tipX, tipY, spikeHitR, "WHEEL");
+
+          const dist = Math.hypot(pPos.x - tipX, pPos.y - tipY);
+          if (dist < spikeHitR + player.radius - 1) {
+            if (rushTimer > 0) {
+              const pts = Math.round(600 * comboMult);
+              score += pts;
+              sfxSmash();
+              triggerHitstop(0.04);
+              triggerShake(0.16, 6);
+              spawnParticles(tipX, tipY, "#ffd447", 18, 1.25);
+              addPopup(tipX, tipY - 12, `CRUSH +${pts}`, "#ffe47a");
+              waterwheel.laneSpikes.splice(sIdx, 1);
+            } else {
+              gameOver("回転水車のとげに引っかかりました");
+              return;
+            }
+          }
+        }
+      }
+    }
+
+    // Update particles & popups
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const pt = particles[i];
+      pt.x += pt.vx * dt;
+      pt.y += pt.vy * dt;
+      pt.vx *= 0.94;
+      pt.vy *= 0.94;
+      pt.life -= dt;
+      if (pt.life <= 0) particles.splice(i, 1);
+    }
+
+    for (let i = popups.length - 1; i >= 0; i--) {
+      const pop = popups[i];
+      pop.y -= 28 * dt;
+      pop.life -= dt;
+      if (pop.life <= 0) popups.splice(i, 1);
+    }
+
+    timeVal.textContent = `${elapsed.toFixed(1)}s`;
+    scoreVal.textContent = Math.floor(score).toLocaleString();
   }
- }
 
- player.u=(player.u+waterSpeed*slowFactor*dt)%1;
+  // Rendering
+  function draw() {
+    ctx.save();
+    if (shakeTime > 0) {
+      const sx = (Math.random() - 0.5) * 2 * shakeMag;
+      const sy = (Math.random() - 0.5) * 2 * shakeMag;
+      ctx.translate(sx, sy);
+    }
 
- // 柵の衝突・進路変更
- for(const f of fences){
-  if(f.lane===player.lane&&
-     distanceU(f.u,player.u)<0.008&&
-     lastFenceHit!==f.id){
+    ctx.clearRect(0, 0, viewW, viewH);
 
-   let next;
+    // Outer pool ring
+    const poolGrad = ctx.createRadialGradient(cx, cy, rInner, cx, cy, rOuter);
+    if (rushTimer > 0) {
+      poolGrad.addColorStop(0, "#1c3b5e");
+      poolGrad.addColorStop(0.5, "#195378");
+      poolGrad.addColorStop(1, "#123857");
+    } else {
+      poolGrad.addColorStop(0, "#0c3554");
+      poolGrad.addColorStop(0.5, "#114970");
+      poolGrad.addColorStop(1, "#0b2e4a");
+    }
 
-   if(player.lane===0)next=1;
-   else if(player.lane===2)next=1;
-   else next=Math.random()<0.5?0:2;
+    ctx.beginPath();
+    ctx.arc(cx, cy, rOuter, 0, TWO_PI);
+    ctx.arc(cx, cy, rInner, 0, TWO_PI, true);
+    ctx.fillStyle = poolGrad;
+    ctx.fill();
 
-   player.lane=next;
-   lastFenceHit=f.id;
+    // Animated clockwise flow chevrons on each lane
+    const flowPhase = (elapsed * getBaseAngularSpeed()) % (TWO_PI / 12);
+    ctx.strokeStyle = rushTimer > 0 ? "rgba(255, 224, 110, 0.34)" : "rgba(115, 220, 255, 0.22)";
+    ctx.lineWidth = 1.6;
+    for (let l = 0; l < NUM_LANES; l++) {
+      const r = laneRadii[l];
+      for (let k = 0; k < 12; k++) {
+        const a = (k * TWO_PI) / 12 + flowPhase;
+        const p0 = polarToXY(a - 0.05, r - 4);
+        const p1 = polarToXY(a + 0.04, r);
+        const p2 = polarToXY(a - 0.05, r + 4);
+        ctx.beginPath();
+        ctx.moveTo(p0.x, p0.y);
+        ctx.lineTo(p1.x, p1.y);
+        ctx.lineTo(p2.x, p2.y);
+        ctx.stroke();
+      }
+    }
 
-   const p=pointOnTrack(player.u,player.lane);
-   addParticles(p.x,p.y,"#ffe0a0");
+    // Lane dividers
+    ctx.strokeStyle = "rgba(155, 225, 255, 0.25)";
+    ctx.lineWidth = 1;
+    ctx.setLineDash([5, 6]);
+    for (let l = 1; l < NUM_LANES; l++) {
+      const divR = rInner + laneWidth * l;
+      ctx.beginPath();
+      ctx.arc(cx, cy, divR, 0, TWO_PI);
+      ctx.stroke();
+    }
+    ctx.setLineDash([]);
+
+    // Outer & inner pool borders
+    ctx.strokeStyle = "rgba(120, 215, 255, 0.55)";
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.arc(cx, cy, rOuter, 0, TWO_PI);
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.arc(cx, cy, rInner, 0, TWO_PI);
+    ctx.stroke();
+
+    // Center island land
+    const islandGrad = ctx.createRadialGradient(cx - rInner * 0.2, cy - rInner * 0.2, 6, cx, cy, rInner);
+    islandGrad.addColorStop(0, "#47a866");
+    islandGrad.addColorStop(0.75, "#2b7a4b");
+    islandGrad.addColorStop(1, "#1c5434");
+    ctx.beginPath();
+    ctx.arc(cx, cy, rInner - 2, 0, TWO_PI);
+    ctx.fillStyle = islandGrad;
+    ctx.fill();
+
+    // Little island palm/bush detail
+    ctx.fillStyle = "rgba(255, 240, 175, 0.22)";
+    ctx.beginPath();
+    ctx.arc(cx, cy, rInner * 0.42, 0, TWO_PI);
+    ctx.fill();
+
+    // Draw Fences & slow zone indicator
+    for (const f of fences) {
+      const alpha = Math.min(1, f.life / 0.45);
+      const rCenter = laneToRadius(f.lane);
+      const rStart = Math.max(rInner + 3, rCenter - laneWidth * 0.45);
+      const rEnd = Math.min(rOuter - 3, rCenter + laneWidth * 0.45);
+
+      // Slow zone wake behind fence
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(cx, cy, rEnd, f.angle, normAngle(f.angle + 0.58));
+      ctx.arc(cx, cy, rStart, normAngle(f.angle + 0.58), f.angle, true);
+      ctx.closePath();
+      ctx.fillStyle = `rgba(90, 175, 255, ${0.12 * alpha})`;
+      ctx.fill();
+      ctx.restore();
+
+      const pA = polarToXY(f.angle, rStart);
+      const pB = polarToXY(f.angle, rEnd);
+
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.strokeStyle = f.linked ? "#ffd447" : "#67ecff";
+      ctx.lineWidth = 5;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(pA.x, pA.y);
+      ctx.lineTo(pB.x, pB.y);
+      ctx.stroke();
+
+      // Lateral flow arrow indicator on fence
+      const midPos = polarToXY(f.angle, rCenter);
+      const radialUnitX = Math.cos(f.angle);
+      const radialUnitY = Math.sin(f.angle);
+      const dirSign = f.lateralDir;
+      if (dirSign !== 0) {
+        const tipX = midPos.x + radialUnitX * dirSign * (laneWidth * 0.34);
+        const tipY = midPos.y + radialUnitY * dirSign * (laneWidth * 0.34);
+        ctx.fillStyle = f.linked ? "#ffd447" : "#ffffff";
+        ctx.beginPath();
+        ctx.arc(tipX, tipY, 3.2, 0, TWO_PI);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    // Draw Rocks
+    for (const r of rocks) {
+      if (r.warnTime > 0) {
+        const pulse = 1 - r.warnTime / 0.75;
+        ctx.strokeStyle = `rgba(255, 130, 110, ${0.35 + pulse * 0.55})`;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(r.x, r.y, r.hitRadius * (1.4 - pulse * 0.4), 0, TWO_PI);
+        ctx.stroke();
+        continue;
+      }
+
+      const fade = Math.min(1, r.life / 0.5);
+      ctx.save();
+      ctx.globalAlpha = fade;
+      ctx.translate(r.x, r.y);
+      ctx.rotate(r.rot);
+      ctx.fillStyle = "#6c7a89";
+      ctx.strokeStyle = "#9fb0c2";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      const sides = 7;
+      for (let i = 0; i < sides; i++) {
+        const a = (i * TWO_PI) / sides;
+        const rad = r.hitRadius * (i % 2 === 0 ? 1.05 : 0.84);
+        const vx = Math.cos(a) * rad;
+        const vy = Math.sin(a) * rad;
+        if (i === 0) ctx.moveTo(vx, vy);
+        else ctx.lineTo(vx, vy);
+      }
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Draw Spike Balls
+    for (const b of spikeBalls) {
+      ctx.save();
+      ctx.translate(b.x, b.y);
+      ctx.rotate(b.spin);
+
+      // Spikes
+      const numSpikes = 8;
+      ctx.fillStyle = "#ff5c77";
+      for (let i = 0; i < numSpikes; i++) {
+        const a = (i * TWO_PI) / numSpikes;
+        ctx.save();
+        ctx.rotate(a);
+        ctx.beginPath();
+        ctx.moveTo(b.hitRadius * 0.65, -4);
+        ctx.lineTo(b.hitRadius * 1.32, 0);
+        ctx.lineTo(b.hitRadius * 0.65, 4);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // Core ball
+      ctx.fillStyle = "#3a1626";
+      ctx.strokeStyle = "#ff94a8";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(0, 0, b.hitRadius * 0.75, 0, TWO_PI);
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Draw Waterwheel (bridge across all 3 lanes + 1 spike per lane)
+    if (waterwheel) {
+      const wCenter = polarToXY(waterwheel.angle, laneToRadius(1));
+      const pInnerBridge = polarToXY(waterwheel.angle, rInner + 2);
+      const pOuterBridge = polarToXY(waterwheel.angle, rOuter - 2);
+
+      // Bridge beam
+      ctx.save();
+      ctx.strokeStyle = "rgba(235, 185, 115, 0.55)";
+      ctx.lineWidth = 6;
+      ctx.beginPath();
+      ctx.moveTo(pInnerBridge.x, pInnerBridge.y);
+      ctx.lineTo(pOuterBridge.x, pOuterBridge.y);
+      ctx.stroke();
+
+      // Rotating paddles & spikes
+      ctx.translate(wCenter.x, wCenter.y);
+      const armR = laneWidth * 0.68;
+
+      for (const sp of waterwheel.laneSpikes) {
+        const a = waterwheel.spinAngle + sp.phase;
+        const tx = Math.cos(a) * armR;
+        const ty = Math.sin(a) * armR;
+
+        // Paddle arm
+        ctx.strokeStyle = "#f2c479";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(tx, ty);
+        ctx.stroke();
+
+        // Spike head
+        ctx.fillStyle = "#ff4766";
+        ctx.strokeStyle = "#ffd1d9";
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.arc(tx, ty, laneWidth * 0.22, 0, TWO_PI);
+        ctx.fill();
+        ctx.stroke();
+      }
+
+      ctx.fillStyle = "#ffdf8e";
+      ctx.beginPath();
+      ctx.arc(0, 0, 5, 0, TWO_PI);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // Draw Player trail
+    for (const tr of player.trail) {
+      const ratio = tr.life / tr.maxLife;
+      ctx.fillStyle =
+        rushTimer > 0
+          ? `rgba(255, 215, 70, ${ratio * 0.45})`
+          : `rgba(80, 235, 255, ${ratio * 0.35})`;
+      ctx.beginPath();
+      ctx.arc(tr.x, tr.y, player.radius * ratio * 0.85, 0, TWO_PI);
+      ctx.fill();
+    }
+
+    // Draw Player
+    const pPos = polarToXY(player.angle, laneToRadius(player.laneFloat));
+    ctx.save();
+    ctx.translate(pPos.x, pPos.y);
+
+    // GRAZE-ready aura when stopped or in slow zone
+    if (player.blockedByFenceId !== null || player.inSlowZone) {
+      ctx.strokeStyle = "rgba(94, 242, 255, 0.75)";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(0, 0, player.radius + 5 + Math.sin(elapsed * 18) * 1.5, 0, TWO_PI);
+      ctx.stroke();
+    }
+
+    // Rush aura
+    if (rushTimer > 0) {
+      ctx.fillStyle = "rgba(255, 212, 71, 0.28)";
+      ctx.beginPath();
+      ctx.arc(0, 0, player.radius + 8, 0, TWO_PI);
+      ctx.fill();
+    }
+
+    ctx.fillStyle = rushTimer > 0 ? "#ffe055" : "#4ee8ff";
+    ctx.strokeStyle = "#ffffff";
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.arc(0, 0, player.radius, 0, TWO_PI);
+    ctx.fill();
+    ctx.stroke();
+
+    // Inner dot
+    ctx.fillStyle = "#082036";
+    ctx.beginPath();
+    ctx.arc(0, 0, 3.2, 0, TWO_PI);
+    ctx.fill();
+    ctx.restore();
+
+    // Draw Particles
+    for (const pt of particles) {
+      const a = Math.max(0, pt.life / pt.maxLife);
+      ctx.globalAlpha = a;
+      ctx.fillStyle = pt.color;
+      ctx.beginPath();
+      ctx.arc(pt.x, pt.y, pt.size, 0, TWO_PI);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+
+    // Draw Floating Popups
+    ctx.font = "800 12px sans-serif";
+    ctx.textAlign = "center";
+    for (const pop of popups) {
+      const a = Math.max(0, pop.life / pop.maxLife);
+      ctx.globalAlpha = a;
+      ctx.fillStyle = pop.color;
+      ctx.fillText(pop.text, pop.x, pop.y);
+    }
+    ctx.globalAlpha = 1;
+
+    ctx.restore();
   }
- }
 
- if(fences.length===0)lastFenceHit=-1;
+  let lastTs = performance.now();
+  function loop(now) {
+    const dt = Math.min(0.05, (now - lastTs) / 1000);
+    lastTs = now;
+    update(dt);
+    draw();
+    requestAnimationFrame(loop);
+  }
 
- // 柵の寿命
- fences.forEach(f=>f.life+=dt);
- fences=fences.filter(f=>f.life<f.duration);
-
- // 岩の出現
- rockTimer+=dt;
- const rockInterval=Math.max(1.5,5-elapsed/55);
-
- if(rockTimer>rockInterval){
-  rockTimer=0;
-  spawnRock();
- }
-
- rocks.forEach(r=>r.life+=dt);
- rocks=rocks.filter(r=>r.life<r.duration);
-
- // とげ玉の出現と移動
- spikeTimer+=dt;
-
- if(spikeTimer>Math.max(1.8,5-elapsed/65)){
-  spikeTimer=0;
-  spawnSpike();
- }
-
- for(const s of spikes){
-  s.lane+=s.speed*dt;
-  s.angle+=dt*8;
- }
-
- spikes=spikes.filter(s=>s.lane<3.3);
-
- // 水車の出現
- wheelTimer+=dt;
-
- if(wheelTimer>Math.max(7,18-elapsed/80)){
-  wheelTimer=0;
-  spawnWheel();
- }
-
- for(const w of wheels){
-  w.angle+=w.speed*dt;
-  w.life+=dt;
- }
-
- wheels=wheels.filter(w=>w.life<w.duration);
-
- // 衝突判定
- checkCollision();
-
- // UI
- $("time").textContent=elapsed.toFixed(1);
- $("speed").textContent=difficulty.toFixed(1);
- updateStatus();
-}
-
-function updateStatus(){
- $("fences").textContent=fences.length+" / "+MAX_FENCES;
-}
-
-// --------------------------------
-// ゲーム描画
-// --------------------------------
-
-function draw(dt){
- drawTrack();
-
- drawRocks();
-
- for(const s of spikes){
-  drawSpike(s);
- }
-
- for(const w of wheels){
-  drawWheel(w);
- }
-
- drawFences();
- drawPlayer();
- drawParticles(dt);
-
- // 操作説明
- ctx.fillStyle="rgba(255,255,255,.65)";
- ctx.font="12px sans-serif";
- ctx.textAlign="left";
- ctx.fillText("← → : LANE CHANGE",15,585);
- ctx.textAlign="right";
- ctx.fillText("CLICK / TAP : FENCE",835,585);
-}
-
-// --------------------------------
-// メインループ
-// --------------------------------
-
-function loop(timestamp){
- if(!running)return;
-
- const dt=Math.min((timestamp-lastTime)/1000,0.05);
- lastTime=timestamp;
-
- update(dt);
- draw(dt);
-
- if(running){
+  resetGame();
   requestAnimationFrame(loop);
- }
-}
-
-// --------------------------------
-// 開始・終了
-// --------------------------------
-
-function startGame(){
- elapsed=0;
- fences=[];
- rocks=[];
- spikes=[];
- wheels=[];
- particles=[];
-
- rockTimer=0;
- spikeTimer=0;
- wheelTimer=0;
- lastFenceHit=-1;
-
- player.u=0.08;
- player.lane=1;
-
- running=true;
-
- $("startScreen").classList.add("hidden");
- $("endScreen").classList.add("hidden");
-
- $("time").textContent="0.0";
- $("speed").textContent="1.0";
- updateStatus();
-
- lastTime=performance.now();
- requestAnimationFrame(loop);
-}
-
-function gameOver(){
- if(!running)return;
-
- running=false;
-
- const record=elapsed.toFixed(1);
- let isNew=false;
-
- if(elapsed>best){
-  best=elapsed;
-  localStorage.setItem("waterRunBest",best);
-  isNew=true;
- }
-
- $("result").textContent=record+" 秒";
- $("newBest").textContent=isNew?"NEW RECORD!":"BEST: "+best.toFixed(1)+" 秒";
- $("best").textContent=best.toFixed(1);
-
- $("endScreen").classList.remove("hidden");
-}
-
-$("startBtn").addEventListener("click",startGame);
-$("restartBtn").addEventListener("click",startGame);
-
-// 初期画面
-draw(0);
+})();
 </script>
 </body>
 </html>
+
+```
