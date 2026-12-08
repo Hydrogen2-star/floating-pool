@@ -1563,31 +1563,66 @@
           fp.s = wrapS(fp.s + pSpd * dt);
         }
 
-        // 4. 障害物①：岩 (Rocks)
+              // 4. 障害物①：岩 (Rocks)
         rockSpawnTimer -= dt;
         if (rockSpawnTimer <= 0) {
           const maxRocks = Math.min(9, 3 + Math.floor(elapsedTime / 12));
-          if (rocks.length < maxRocks) {
-            let candidateS = Math.random() * track.totalLength;
-            if (Math.abs(deltaS(player.s, candidateS)) < 130) {
-              candidateS = wrapS(player.s + 220 + Math.random() * (track.totalLength - 400));
-            }
-            const candidateLane = Math.floor(Math.random() * 3);
-            const duration = Math.max(4.5, 8.5 - elapsedTime * 0.03);
 
-            rocks.push({
-              s: candidateS,
-              lane: candidateLane,
-              state: 'warning',
-              timer: 1.15,
-              activeDuration: duration,
-              radius: 16,
-              seed: Math.random() * 10
-            });
+          if (rocks.length < maxRocks) {
+            let candidateS = 0;
+            let candidateLane = 0;
+            let foundSafeSpot = false;
+
+            // 安全な出現位置を最大50回探す
+            for (let attempt = 0; attempt < 50; attempt++) {
+              const testS = Math.random() * track.totalLength;
+              const testLane = Math.floor(Math.random() * 3);
+
+              // プレイヤーとの距離
+              const playerDistance = Math.abs(deltaS(player.s, testS));
+
+              if (playerDistance < 300) continue;
+
+              // 回転水車との距離
+              const tooCloseToWheel = waterwheels.some(ww =>
+                Math.abs(deltaS(ww.s, testS)) < 130
+              );
+
+              if (tooCloseToWheel) continue;
+
+              // 既存の岩との距離
+              const tooCloseToRock = rocks.some(rk =>
+                Math.abs(deltaS(rk.s, testS)) < 90
+              );
+
+              if (tooCloseToRock) continue;
+
+              // すべての条件を満たした
+              candidateS = testS;
+              candidateLane = testLane;
+              foundSafeSpot = true;
+              break;
+            }
+
+            // 安全な場所が見つかった場合だけ岩を出現させる
+            if (foundSafeSpot) {
+              const duration = Math.max(4.5, 8.5 - elapsedTime * 0.03);
+
+              rocks.push({
+                s: candidateS,
+                lane: candidateLane,
+                state: 'warning',
+                timer: 1.15,
+                activeDuration: duration,
+                radius: 16,
+                seed: Math.random() * 10
+              });
+            }
           }
+
           rockSpawnTimer = Math.max(0.75, 2.4 - elapsedTime * 0.022);
         }
-
+        
         for (let i = rocks.length - 1; i >= 0; i--) {
           const rk = rocks[i];
           rk.timer -= dt;
